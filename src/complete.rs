@@ -2129,7 +2129,7 @@ impl<'ctx, 'parser> Completer<'ctx, 'parser> {
         // Perhaps set a transient commandline so that custom completions
         // builtin_commandline will refer to the wrapped command. But not if
         // we're doing autosuggestions.
-        let _remove_transient = (!is_autosuggest).then(|| {
+        let _remove_transient = (!is_autosuggest && self.ctx.has_parser()).then(|| {
             self.ctx
                 .parser()
                 .libdata()

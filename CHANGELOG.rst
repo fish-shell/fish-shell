@@ -29,6 +29,7 @@ Scripting improvements
 
 - ``argparse --unknown-arguments required`` now correctly consumes values of unknown long options when known option specifications are provided (:issue:`13077`).
 - ``disown`` now expands :ref:`job specifications <syntax-job-control>` like ``%1``, and autoloading it no longer defines or overwrites the ``wait`` function (:issue:`13113`).
+- Adjacent expansions in a slice now combine like in a regular argument, so ``$foo[$tens$ones]`` and ``$foo[1$ones]`` select the combined indices instead of each part separately (:issue:`12892`).
 
 Regression fixes:
 -----------------

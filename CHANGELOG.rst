@@ -26,6 +26,7 @@ Scripting improvements
 ----------------------
 - ``command``, ``builtin``, ``exec`` and ``time`` now accept a ``--`` separator between the keyword and the command name, so for example ``command -- -q`` runs a command literally called ``-q`` (:issue:`9941`).
 - Command substitutions are now allowed in command position, for example ``$(echo echo) hello world`` (:issue:`12829`).`
+- Commands like ``echo "$()\x"`` are no longer syntax errors (:issue:`13093`).
 - Variables whose name ends in ``_DIRS``, such as ``XDG_DATA_DIRS``, are now :ref:`path variables <variables-path>` by default, like variables ending in ``PATH`` (:issue:`12778`).
 
 - ``argparse --unknown-arguments required`` now correctly consumes values of unknown long options when known option specifications are provided (:issue:`13077`).

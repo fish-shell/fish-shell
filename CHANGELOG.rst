@@ -21,6 +21,7 @@ Interactive improvements
 - ``funced`` no longer saves a function copied interactively with ``functions --copy`` to the file of the original function (:issue:`12305`).
 - New ``gruvbox`` color theme.
 - Functions created by ``alias`` are now reported as defined in ``alias.fish`` instead of "via ``source``", and ``functions --details`` prints that path instead of ``-`` (:issue:`12480`).
+- New ``gruvbox`` color theme.
 
 Scripting improvements
 ----------------------

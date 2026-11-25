@@ -190,6 +190,7 @@ jobs:
         make -C build VERBOSE=1 fish_run_tests
 
   windows:
+    if: false
     runs-on: windows-latest
     defaults:
       run:

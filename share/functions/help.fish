@@ -157,7 +157,7 @@ chromium-browser
             set fish_help_page cmds/test.html
         case {cmds/,}"{"
             set fish_help_page cmds/begin.html
-        case (__fish_print_commands)
+        case (status get-file help_sections | string replace -rf '^cmds/' '')
             set fish_help_page cmds/$fish_help_item.html
 
         case "*"

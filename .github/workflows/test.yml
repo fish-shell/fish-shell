@@ -209,6 +209,7 @@ jobs:
       env:
         MSYS2_LOCATION: ${{ steps.msys2.outputs.msys2-location }}
       shell: cmd
+      continue-on-error: true # rebasing shouldn't be needed in the first place
       run: |
         # The base address (`-b`) is taken from Cygwin's `rebaselst` script, and from MSYS2's `rebaseall` before
         # commit https://github.com/msys2/MSYS2-packages/commit/2518b71de2a10919eecfab724421e932f89b2ff1

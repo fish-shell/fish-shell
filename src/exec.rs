@@ -372,8 +372,8 @@ fn is_thompson_shell_payload(p: &[u8]) -> bool {
 /// such as Actually Portable Executable.
 /// N.B.: this is called after fork, it must not allocate heap memory.
 pub fn is_thompson_shell_script(path: &CStr) -> bool {
-    // Paths ending in ".fish" are never considered Thompson shell scripts.
-    if path.to_bytes().ends_with(".fish".as_bytes()) {
+    // Files ending in .fish or .py must not fall back to /bin/sh
+    if path.to_bytes().ends_with(b".fish") || path.to_bytes().ends_with(b".py") {
         return false;
     }
     let Ok(mut file) = open_cloexec(path, OFlag::O_RDONLY | OFlag::O_NOCTTY, stat::Mode::empty())

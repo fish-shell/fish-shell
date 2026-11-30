@@ -190,7 +190,6 @@ jobs:
         make -C build VERBOSE=1 fish_run_tests
 
   windows:
-    if: false
     runs-on: windows-latest
     defaults:
       run:
@@ -211,7 +210,9 @@ jobs:
         MSYS2_LOCATION: ${{ steps.msys2.outputs.msys2-location }}
       shell: cmd
       run: |
-        "%MSYS2_LOCATION%\usr\bin\dash" /usr/bin/rebaseall -p -v
+        # The base address (`-b`) is taken from Cygwin's `rebaselst` script, and from MSYS2's `rebaseall` before
+        # commit https://github.com/msys2/MSYS2-packages/commit/2518b71de2a10919eecfab724421e932f89b2ff1
+        "%MSYS2_LOCATION%\usr\bin\dash" /usr/bin/rebaseall -p -v -b 0x400000000
     - name: check
       env:
         FISH_CHECK_LINT: false

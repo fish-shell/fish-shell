@@ -7183,13 +7183,19 @@ impl<'a> Reader<'a> {
 
                 let truncated = &full[full.len() - PREFIX_MAX_LEN..];
 
+                // Keep the last path component so a directory completion stays visible
+                let has_empty_completion = comp
+                    .iter()
+                    .any(|c| c.wants_pager_prefix() && c.completion == common_prefix);
+
                 // Extracts '/' in case truncated ends with it (when it is a directory)
                 // to prevent a false empty last_component
-                let (truncated, is_dir) = if use_prefix && truncated.ends_with('/') {
-                    (&truncated[..truncated.len() - 1], true)
-                } else {
-                    (truncated, false)
-                };
+                let (truncated, is_dir) =
+                    if use_prefix && truncated.ends_with('/') && has_empty_completion {
+                        (&truncated[..truncated.len() - 1], true)
+                    } else {
+                        (truncated, false)
+                    };
                 let (i, last_component) = truncated.split('/').enumerate().last().unwrap();
                 if i == 0 {
                     // No path separators were found in the common prefix, so we can't collapse

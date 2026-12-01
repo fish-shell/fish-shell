@@ -37,7 +37,7 @@ if test (__fish_uname) = Darwin
         if test $age -ge $max_age
             $(__fish_posix_shell) -c '( "$@" ) >/dev/null 2>&1 </dev/null &' -- \
                 /usr/libexec/makewhatis -o "$whatis" \
-                (/usr/bin/manpath | string split : | xargs realpath)
+                (/usr/bin/manpath | string split : | path resolve)
         end
     end
 else

@@ -2504,6 +2504,9 @@ msgstr "編輯變數值"
 msgid "Empty results excluded"
 msgstr "排除空白結果"
 
+msgid "Empty results included"
+msgstr ""
+
 msgid "Empty strings excluded"
 msgstr "排除空白字串"
 
@@ -2788,6 +2791,9 @@ msgstr "最長連續即時 CPU 時間"
 
 msgid "Maximum number of kqueues"
 msgstr "最大 kqueues 數"
+
+msgid "Maximum number of matching inputs"
+msgstr ""
 
 msgid "Maximum number of open file descriptors"
 msgstr "最多可開啟的檔案描述子數"

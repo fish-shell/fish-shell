@@ -2529,6 +2529,9 @@ msgstr "编辑变量值"
 msgid "Empty results excluded"
 msgstr "排除空结果"
 
+msgid "Empty results included"
+msgstr ""
+
 msgid "Empty strings excluded"
 msgstr "排除空字符串"
 
@@ -2813,6 +2816,9 @@ msgstr "最大连续实时 CPU 时间"
 
 msgid "Maximum number of kqueues"
 msgstr "最大 kqueue 数"
+
+msgid "Maximum number of matching inputs"
+msgstr ""
 
 msgid "Maximum number of open file descriptors"
 msgstr "打开文件描述符的最大数量"

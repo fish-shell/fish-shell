@@ -2637,6 +2637,9 @@ msgstr ""
 msgid "Empty results excluded"
 msgstr ""
 
+msgid "Empty results included"
+msgstr ""
+
 msgid "Empty strings excluded"
 msgstr ""
 
@@ -2920,6 +2923,9 @@ msgid "Maximum contiguous realtime CPU time"
 msgstr ""
 
 msgid "Maximum number of kqueues"
+msgstr ""
+
+msgid "Maximum number of matching inputs"
 msgstr ""
 
 msgid "Maximum number of open file descriptors"

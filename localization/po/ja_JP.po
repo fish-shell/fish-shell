@@ -2510,6 +2510,9 @@ msgstr "変数の値を編集"
 msgid "Empty results excluded"
 msgstr "空の結果を除外"
 
+msgid "Empty results included"
+msgstr ""
+
 msgid "Empty strings excluded"
 msgstr "空文字列を除外"
 
@@ -2795,6 +2798,9 @@ msgstr "連続したリアルタイム CPU 時間の最大値"
 
 msgid "Maximum number of kqueues"
 msgstr "kqueue の最大数"
+
+msgid "Maximum number of matching inputs"
+msgstr ""
 
 msgid "Maximum number of open file descriptors"
 msgstr "オープンできるファイル記述子の最大数"

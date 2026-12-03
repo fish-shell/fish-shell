@@ -1,5 +1,5 @@
 # ssh-keygen
-complete -c ssh-keygen -s a -x -d "number of KDF rounds used [default 16]"
+complete -c ssh-keygen -s a -x -d "number of KDF rounds used [default 32]"
 complete -c ssh-keygen -s b -x -d "number of bits in the key"
 complete -c ssh-keygen -s c -d "change the comment in the private and public key files"
 
@@ -12,9 +12,9 @@ complete -c ssh-keygen -s v -d "verbose mode: print debugging messages about its
 
 complete -c ssh-keygen -s f -r -d "filename of key file"
 complete -c ssh-keygen -s C -x -d "comment of the generated key"
-complete -c ssh-keygen -s t -x -d "type of key to create" -a "dsa ecdsa ecdsa-sk ed25519 ed25519-sk rsa"
+complete -c ssh-keygen -s t -x -d "type of key to create" -a "ecdsa ecdsa-sk ed25519 ed25519-sk mldsa44-ed25519 rsa"
 
-complete -c ssh-keygen -s A -f -d 'generate host keys of all default key types (rsa, ecdsa, and ed25519)'
+complete -c ssh-keygen -s A -f -d 'generate host keys of all default key types (rsa, ecdsa, mldsa44-ed25519 and ed25519)'
 complete -c ssh-keygen -s B -f -d 'show the bubblebabble digest of specified key file'
 complete -c ssh-keygen -s D -f -d 'download the public keys provided by shared library pkcs11'
 complete -c ssh-keygen -s E -x -d 'hash algorithm used when displaying key fingerprints' -a 'md5 sha256'

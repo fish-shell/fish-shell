@@ -43,7 +43,7 @@ isolated-tmux send-keys C-u ': clang/in' Tab
 tmux-sleep
 isolated-tmux capture-pane -p
 # CHECK: prompt 1> : clang/include/
-# CHECK: clang/INSTALL.txt  …/
+# CHECK: clang/INSTALL.txt  …/include/
 
 mkdir -p clang/include-2
 isolated-tmux send-keys C-u ': clang/in' Tab

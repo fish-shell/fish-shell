@@ -80595,7 +80595,7 @@ msgstr ""
 msgid "generate extra code for manipulating stats counters"
 msgstr ""
 
-msgid "generate host keys of all default key types (rsa, ecdsa, and ed25519)"
+msgid "generate host keys of all default key types (rsa, ecdsa, mldsa44-ed25519 and ed25519)"
 msgstr ""
 
 msgid "generate multiple sobject tree files and a plan definition file for aggregated import"
@@ -82014,7 +82014,7 @@ msgstr ""
 msgid "not --sparse-index"
 msgstr ""
 
-msgid "number of KDF rounds used [default 16]"
+msgid "number of KDF rounds used [default 32]"
 msgstr ""
 
 msgid "number of bits in the key"

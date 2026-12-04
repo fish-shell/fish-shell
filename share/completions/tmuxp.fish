@@ -1,4 +1,16 @@
 function __fish_tmuxp_ls
+    if command -q python3
+        tmuxp ls --json 2>/dev/null | command python3 -S -c '
+import json, sys
+
+for workspace in json.load(sys.stdin)["workspaces"]:
+    if workspace["source"] == "global":
+        print(workspace["name"])
+' 2>/dev/null
+        and return
+    end
+
+    # Fallback
     tmuxp ls 2>/dev/null
 end
 

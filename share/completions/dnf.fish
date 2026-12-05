@@ -232,10 +232,10 @@ complete -c dnf -n "__fish_seen_subcommand_from $dnf_reinstall_cmds" \
 
 # Remove
 complete -c dnf -n __fish_use_subcommand -xa "$dnf_remove_cmds" -d "Remove packages"
-complete -c dnf -n "__fish_seen_subcommand_from $dnf_remove_cmds" \
+complete -c dnf -n "__fish_seen_subcommand_from $dnf_remove_cmds; and not __fish_seen_subcommand_from copr" \
     -xa "(__fish_dnf_list_installed_packages)"
-complete -c dnf -n "__fish_seen_subcommand_from remove" -l duplicates -d "Removes older version of duplicated packages"
-complete -c dnf -n "__fish_seen_subcommand_from remove" -l oldinstallonly -d "Removes old installonly packages"
+complete -c dnf -n "__fish_seen_subcommand_from remove; and not __fish_seen_subcommand_from copr" -l duplicates -d "Removes older version of duplicated packages"
+complete -c dnf -n "__fish_seen_subcommand_from remove; and not __fish_seen_subcommand_from copr" -l oldinstallonly -d "Removes old installonly packages"
 
 # Repolist and Repoinfo
 complete -c dnf -n __fish_use_subcommand -xa repoinfo -d "Verbose repolist"

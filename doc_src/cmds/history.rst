@@ -53,13 +53,13 @@ These flags can appear before or immediately after one of the sub-commands liste
     Does a case-sensitive search. The default is case-insensitive.
 
 **-c** or **--contains**
-    Searches items in the history that contain the specified text string. This is the default for the **--search** flag. This is not currently supported by the **delete** subcommand.
+    Searches items in the history that contain the specified text string. This is the default for the **search** operation and for interactive deletion with the ``history`` function.
 
 **-e** or **--exact**
-    Searches or deletes items in the history that exactly match the specified text string. This is the default for the **delete** subcommand. Note that the match is case-insensitive by default. If you really want an exact match, including letter case, you must use the **-C** or **--case-sensitive** flag.
+    Searches or deletes items in the history that exactly match the specified text string. For the **delete** operation, this bypasses the interactive selection prompt. The ``history`` builtin supports only exact deletion. Note that the match is case-insensitive by default. If you really want an exact match, including letter case, you must use the **-C** or **--case-sensitive** flag.
 
 **-p** or **--prefix**
-    Searches items in the history that begin with the specified text string. This is not currently supported by the **delete** subcommand.
+    Searches items in the history that begin with the specified text string. This can also be used for interactive deletion with the ``history`` function.
 
 .. _history-show-time:
 

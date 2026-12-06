@@ -599,6 +599,18 @@ $fish -c 'echo \c'
 # CHECKERR: {{^}}echo \c
 # CHECKERR: {{^}}     ^^
 
+# An invalid escape in command position must report the same error as it does in
+# argument position, not expand to an empty command.
+$fish -c 'foo\c'
+# CHECKERR: fish: Invalid token 'foo\c'
+# CHECKERR: {{^}}foo\c
+# CHECKERR: {{^}}^~~~^
+
+$fish -c 'foo\xtest'
+# CHECKERR: fish: Invalid token 'foo\xtest'
+# CHECKERR: {{^}}foo\xtest
+# CHECKERR: {{^}}^~~~~~~~^
+
 echo $status
 # CHECK: 127
 

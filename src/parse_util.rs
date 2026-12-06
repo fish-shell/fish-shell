@@ -1191,6 +1191,17 @@ pub fn detect_parse_errors_in_ast(
                     stmt,
                     &mut out_errors,
                 );
+                // The command is a bare token, not an Argument, so check its escapes here.
+                if let Some(command_range) = stmt.command.try_source_range() {
+                    if let Err(e) = detect_errors_in_string(
+                        stmt.command.source(buff_src),
+                        command_range.start(),
+                        &mut out_errors,
+                    ) {
+                        issue.error |= e.error;
+                        issue.incomplete |= e.incomplete;
+                    }
+                }
             }
             Kind::BlockStatement(block) => {
                 // If our 'end' had no source, we are unsourced.
@@ -1326,7 +1337,21 @@ pub fn detect_errors_in_argument(
         return Ok(());
     };
 
-    let source_start = source_range.start();
+    detect_errors_in_string(arg_src, source_range.start(), out_errors)
+}
+
+/// Test if a bare token's source contains any errors.
+///
+/// This is the body of [`detect_errors_in_argument`], which uses it for every argument. It is
+/// separate because a command is stored as a `String_` rather than an `Argument`: without calling
+/// this on the command token, the command position skipped the escape checks every argument got,
+/// so `foo\c` parsed cleanly, expanded to an empty command, and reported "The expanded command was
+/// empty." instead of the invalid escape.
+fn detect_errors_in_string(
+    arg_src: &wstr,
+    source_start: usize,
+    out_errors: &mut Option<&mut ParseErrorList>,
+) -> Result<(), ParseIssue> {
     let mut issue = ParseIssue::default();
 
     // Check if a subtoken contains errors. Returns true if there is an error, and appends to out_errors if provided.

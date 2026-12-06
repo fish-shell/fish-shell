@@ -28,6 +28,7 @@ Scripting improvements
 
 - ``argparse --unknown-arguments required`` now correctly consumes values of unknown long options when known option specifications are provided (:issue:`13077`).
 - ``disown`` now expands :ref:`job specifications <syntax-job-control>` like ``%1``, and autoloading it no longer defines or overwrites the ``wait`` function (:issue:`13113`).
+- An invalid escape sequence in command position, such as ``foo\c``, is now reported as an invalid token like it already was in argument position, instead of expanding to an empty command (:issue:`8835`).
 
 Regression fixes:
 -----------------

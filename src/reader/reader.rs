@@ -5428,6 +5428,12 @@ fn get_autosuggestion_performer(
                     continue;
                 };
 
+                // A raw carriage return clears the current row when rendered.
+                // Leave the history entry intact and try an older suggestion instead.
+                if full[suggested_range.clone()].chars().any(|c| c == '\r') {
+                    continue;
+                }
+
                 if autosuggest_validate_from_history(
                     full,
                     suggested_range.clone(),

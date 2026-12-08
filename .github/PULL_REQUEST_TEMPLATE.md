@@ -1,4 +1,5 @@
-
+<!-- Please be aware that fish does not accept contributions created using AI/LLM
+tools. See CONTRIBUTING.md for more. -->
 
 ## TODOs:
 <!-- Check off what what has been done so far. -->

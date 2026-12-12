@@ -1266,6 +1266,9 @@ impl Screen {
             if has_cleared_screen || has_cleared_line {
                 // Already cleared everything.
                 clear_remainder = false;
+            } else if screen_width.is_some_and(|sw| current_width >= sw) {
+                // Nothing left to clear, and clearing would cancel the pending soft wrap.
+                clear_remainder = false;
             } else if need_clear_lines && screen_width.is_some_and(|sw| current_width < sw) {
                 clear_remainder = true;
             } else if right_prompt_width < self.last_right_prompt_width {

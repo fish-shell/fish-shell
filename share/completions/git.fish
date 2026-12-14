@@ -2807,7 +2807,7 @@ complete -c git -n '__fish_git_using_command send-email' -l smtp-ssl-cert-path -
 complete -f -c git -n '__fish_git_using_command send-email' -l smtp-user -r
 complete -f -c git -n '__fish_git_using_command send-email' -l smtp-debug -ra '0 1' -d 'SMTP debug output'
 complete -f -c git -n '__fish_git_using_command send-email' -l batch-size -r -d 'Reconnect after sending this many messages'
-complete -f -c git -n '__fish_git_using_command send-email' -l relogin-dleay -r -d 'Seconds to wait before reconnecting'
+complete -f -c git -n '__fish_git_using_command send-email' -l relogin-delay -r -d 'Seconds to wait before reconnecting'
 complete -f -c git -n '__fish_git_using_command send-email' -l no-to -d 'Clear To:'
 complete -f -c git -n '__fish_git_using_command send-email' -l no-cc -d 'Clear Cc:'
 complete -f -c git -n '__fish_git_using_command send-email' -l no-bcc -d 'Clear Bcc:'

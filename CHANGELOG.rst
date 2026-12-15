@@ -18,6 +18,7 @@ Interactive improvements
 - Fixed indentation when displaying a multiline command in a transient prompt (:issue:`13012`).
 - In :envvar:`fish_color_valid_path`, the ``--reset`` option can be given to completely override :envvar:`fish_color_param` rather than merging (:issue:`13042`).
 - When setting :envvar:`fish_complete_path`, fish no longer forgets completions that ship with fish and that fish happened to load earlier (:issue:`13049`).
+  This fixes an issue with direnv 2.38 and Nix dev shells (:issue:`13084`).
 - ``funced`` no longer saves a function copied interactively with ``functions --copy`` to the file of the original function (:issue:`12305`).
 - New ``gruvbox`` color theme.
 

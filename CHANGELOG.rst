@@ -3,12 +3,11 @@ fish ?.?.? (released ???)
 
 Deprecations and removed features
 ---------------------------------
-- A function call now captures it's functions's definition before the pipeline is started, so it is no longer affected by other commands in the pipeline erasing or redefining the function.
+- A function call now captures its function's definition before the pipeline is started, so it is no longer affected by other commands in the pipeline erasing or redefining that function.
   For example, ``function sus; functions --erase sus; end; sus | sus`` now runs the same function twice (:issue:`12991`).
   This change also prevents modifications to ``$fish_function_path`` in an earlier pipeline element from invalidating later calls to autoloaded functions (:issue:`12996`).
 - ``functions --query`` now returns 0 if any of the named functions exist, matching ``type -q``, ``command -q`` and ``builtin -q``. Previously it returned the number of names that did not exist (:issue:`9855`).
 - For functions that have been copied with ``functions --copy``, ``functions`` and ``type`` no longer show the filename of the original function, only the filename where ``functions --copy`` was called.
-- Functions created by ``alias`` are now reported as defined in ``alias.fish`` instead of "via ``source``", and ``functions --details`` prints that path instead of ``-`` (:issue:`12480`).
 
 Interactive improvements
 ------------------------
@@ -21,6 +20,7 @@ Interactive improvements
   This fixes an issue with direnv 2.38 and Nix dev shells (:issue:`13084`).
 - ``funced`` no longer saves a function copied interactively with ``functions --copy`` to the file of the original function (:issue:`12305`).
 - New ``gruvbox`` color theme.
+- Functions created by ``alias`` are now reported as defined in ``alias.fish`` instead of "via ``source``", and ``functions --details`` prints that path instead of ``-`` (:issue:`12480`).
 
 Scripting improvements
 ----------------------
@@ -28,13 +28,12 @@ Scripting improvements
 - Command substitutions are now allowed in command position, for example ``$(echo echo) hello world`` (:issue:`12829`).`
 - Commands like ``echo "$()\x"`` are no longer syntax errors (:issue:`13093`).
 - Variables whose name ends in ``_DIRS``, such as ``XDG_DATA_DIRS``, are now :ref:`path variables <variables-path>` by default, like variables ending in ``PATH`` (:issue:`12778`).
-
 - ``argparse --unknown-arguments required`` now correctly consumes values of unknown long options when known option specifications are provided (:issue:`13077`).
-- ``disown`` now expands :ref:`job specifications <syntax-job-control>` like ``%1``, and autoloading it no longer defines or overwrites the ``wait`` function (:issue:`13113`).
 - Adjacent expansions in a slice now combine like in a regular argument, so ``$foo[$tens$ones]`` and ``$foo[1$ones]`` select the combined indices instead of each part separately (:issue:`12892`).
 
 Regression fixes:
 -----------------
+- (From 4.8.0) ``disown`` now expands :ref:`job specifications <syntax-job-control>` like ``%1``, and autoloading it no longer defines or overwrites the ``wait`` function (:issue:`13113`).
 - (From 4.0.0) Short options are no longer offered as completions if an old-style completion matches (like `-foo`).
 
 fish 4.9.3 (released September 08, 2026)

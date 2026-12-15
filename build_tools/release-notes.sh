@@ -8,7 +8,7 @@ relnotes_tmp=$(mktemp -d)
 mkdir -p "$relnotes_tmp/fake-workspace" "$relnotes_tmp/out"
 (
     cd "$workspace_root"
-    cp -r doc_src CONTRIBUTING.rst README.rst "$relnotes_tmp/fake-workspace"
+    cp -R doc_src CONTRIBUTING.rst README.rst "$relnotes_tmp/fake-workspace"
 )
 version=$(sed 's,^fish \(\S*\) .*,\1,; 1q' "$workspace_root/CHANGELOG.rst")
 add_stats=false

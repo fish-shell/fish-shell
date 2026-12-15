@@ -54,7 +54,7 @@ ln -s "$vendor_tarball" "$workpath"/fish_"$version".orig-cargo-vendor.tar.xz
 cd "$sourcepath"
 mkdir cargo-vendor
 tar -C cargo-vendor -x -f "$vendor_tarball"
-cp -r contrib/debian debian
+cp -R contrib/debian debian
 
 # The vendor tarball contains a new .cargo/config.toml, which has the
 # vendoring overrides appended to it. dpkg-source will add this as a

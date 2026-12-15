@@ -7182,15 +7182,29 @@ impl<'a> Reader<'a> {
                 prefix.push(ELLIPSIS_CHAR);
 
                 let truncated = &full[full.len() - PREFIX_MAX_LEN..];
-                let (i, last_component) = truncated.split('/').enumerate().last().unwrap();
-                if i == 0 {
-                    // No path separators were found in the common prefix, so we can't collapse
-                    // any further
-                    prefix.push_utfstr(&truncated);
-                } else {
-                    // Discard any parent directories and include whats left
-                    prefix.push('/');
-                    prefix.push_utfstr(last_component);
+
+                let last_slash = truncated.chars().rposition(|c| c == '/');
+                match last_slash {
+                    None => {
+                        // No path separators were found in the common prefix, so we can't collapse
+                        // any further
+                        prefix.push_utfstr(&truncated);
+                    }
+                    Some(last_slash) => {
+                        let last_component_start = if last_slash + 1 == truncated.len()
+                            && comp
+                                .iter()
+                                .any(|c| c.wants_pager_prefix() && c.completion == common_prefix)
+                        {
+                            let penultimate_slash =
+                                truncated[..last_slash].chars().rposition(|c| c == '/');
+                            penultimate_slash.unwrap_or_default()
+                        } else {
+                            last_slash
+                        };
+                        let last_component = &truncated[last_component_start..truncated.len()];
+                        prefix.push_utfstr(last_component);
+                    }
                 }
             }
             Cow::Owned(prefix)

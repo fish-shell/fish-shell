@@ -13,6 +13,7 @@ if { command -v less && ! less --version 2>&1 | grep BusyBox } >/dev/null
     tmux-sleep
     isolated-tmux capture-pane -p
     isolated-tmux send-keys q
+    tmux-sleep
 else
     echo '(END)'
     echo 'prompt 0> abbr --help | sed 1q | less'

@@ -5,14 +5,16 @@ function fish_hybrid_key_bindings --description "Vi-style bindings that inherit 
         # Allow the user to set the variable universally
         set -q fish_key_bindings
         or set -g fish_key_bindings
+        set -l has_reload_handler
+        if functions -q __fish_reload_key_bindings
+            set has_reload_handler 1
+        end
         # This triggers the handler, which calls us again and ensures the user_key_bindings
         # are executed.
         set fish_key_bindings fish_hybrid_key_bindings
-        if functions -q __fish_reload_key_bindings
+        if set -q has_reload_handler
             return
         end
-        # The reload handler is not available (e.g. under `fish -N`), so track
-        # the active bindings here and install them below instead of deferring.
         set -g __fish_active_key_bindings fish_hybrid_key_bindings
     end
 
@@ -21,8 +23,6 @@ function fish_hybrid_key_bindings --description "Vi-style bindings that inherit 
     end
     fish_vi_key_bindings --no-erase
 
-    # When the reload handler is unavailable, user key bindings are not loaded
-    # automatically, so do it here instead.
     if not functions -q __fish_reload_key_bindings
         and functions --query fish_user_key_bindings
         fish_user_key_bindings

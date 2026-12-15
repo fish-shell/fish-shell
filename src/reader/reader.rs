@@ -2611,7 +2611,7 @@ impl<'a> Reader<'a> {
         self.force_exec_prompt_and_repaint = true;
 
         let queried = OnceCell::new();
-        while !check_exit_loop_maybe_warning(Some(self)) {
+        while !self.rls().finished && !check_exit_loop_maybe_warning(Some(self)) {
             if queried.set(()).is_ok() {
                 self.query(RecurrentQuery {
                     cursor_position: Some(CursorPositionQuery::new(
@@ -2622,7 +2622,7 @@ impl<'a> Reader<'a> {
             }
             // Enable tty protocols while we read input.
             tty.enable_tty_protocols();
-            if self.handle_char_event(None).is_break() || self.rls().finished {
+            if self.handle_char_event(None).is_break() {
                 break;
             }
         }

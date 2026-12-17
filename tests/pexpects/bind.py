@@ -687,6 +687,12 @@ sendline("eco 12" + control("g") + "h")
 expect_str("12")
 expect_prompt()
 
+send("echo aa bb cc")
+send("\x17\x17")  # ctrl-w ctrl-w
+send("\x19")  # ctrl-y
+send("\r")
+expect_prompt("aa bb cc")
+
 # Check that the builtin version of `exit` works
 # (for obvious reasons this MUST BE LAST)
 sendline("function myexit; echo exit; exit; end; bind ctrl-z myexit")

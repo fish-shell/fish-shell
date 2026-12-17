@@ -3691,7 +3691,11 @@ impl<'a> Reader<'a> {
                 // Is this the same killring item as the last kill?
                 let newv = !matches!(
                     self.rls().last_cmd,
-                    Some(rl::BackwardKillWord | rl::BackwardKillBigword)
+                    Some(
+                        rl::BackwardKillWord
+                            | rl::BackwardKillPathComponent
+                            | rl::BackwardKillBigword
+                    )
                 );
                 let elt = self.active_edit_line_tag();
                 self.data.move_word(

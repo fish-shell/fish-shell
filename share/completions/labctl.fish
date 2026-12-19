@@ -1,0 +1,1 @@
+labctl completion fish | source

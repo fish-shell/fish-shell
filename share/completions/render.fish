@@ -1,0 +1,1 @@
+render completion fish | source

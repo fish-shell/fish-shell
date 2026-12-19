@@ -29,7 +29,7 @@ use fish::{
     event::{self, Event},
     fds::heightenize_fd,
     flog::{self, activate_flog_categories_by_pattern, flog, flogf, set_flog_file_fd},
-    fprintf, function,
+    fprintf,
     history::{self, start_private_mode},
     io::{FdOutputStream, IoChain, OutputStream},
     locale::set_libc_locales,
@@ -163,7 +163,7 @@ fn source_config_in_directory(parser: &mut Parser, dir: &wstr) -> bool {
 }
 
 /// Parse init files. exec_path is the path of fish executable as determined by argv[0].
-fn read_init(parser: &mut Parser, paths: &ConfigPaths) {
+fn read_init(parser: &mut Parser, paths: &ConfigPaths, no_config: bool) {
     use fish::autoload::Asset;
     let emfile = Asset::get("config.fish").expect("Embedded file not found");
     let src = bytes2wcstring(&emfile.data);
@@ -173,6 +173,10 @@ fn read_init(parser: &mut Parser, paths: &ConfigPaths) {
     parser.libdata_mut().within_fish_init = false;
     if let Err(msg) = ret {
         eprintf!("%s", msg);
+    }
+
+    if no_config {
+        return;
     }
 
     source_config_in_directory(parser, &osstr2wcstring(&paths.sysconf));
@@ -480,20 +484,15 @@ fn throwing_main() -> i32 {
     let parser = &mut Parser::new(env, CancelBehavior::Clear);
     parser.set_syncs_uvars(!opts.no_config);
 
-    if !opts.no_exec && !opts.no_config {
-        read_init(parser, config_paths.as_ref().unwrap());
-    }
-
-    if is_interactive_session() && opts.no_config && !opts.no_exec {
-        // If we have no config, we default to the default key bindings.
-        parser.set_one(
-            L!("fish_key_bindings"),
-            ParserEnvSetMode::new(EnvMode::UNEXPORT),
-            L!("fish_default_key_bindings").to_owned(),
-        );
-        if function::exists(L!("fish_default_key_bindings"), parser) {
-            _ = run_command_list(parser, &[OsString::from("fish_default_key_bindings")]);
+    if !opts.no_exec {
+        if opts.no_config {
+            parser.set_one(
+                L!("__fish_no_config"),
+                ParserEnvSetMode::new(EnvMode::GLOBAL),
+                L!("1").to_owned(),
+            );
         }
+        read_init(parser, config_paths.as_ref().unwrap(), opts.no_config);
     }
 
     // Re-read the terminal modes after config, it might have changed them.

@@ -40,13 +40,11 @@ fn print_colors(
             ));
         }
         outp.write_wstr(color_name);
-        if streams.out_is_terminal() && bg.is_some() {
-            // If we have a background, stop it after the color
-            // or it goes to the end of the line and looks ugly.
+        if streams.out_is_terminal() {
             outp.reset_text_face();
         }
         outp.writech('\n');
-    } // conveniently, 'normal' is always the last color so we don't need to reset here
+    }
 
     let contents = outp.contents();
     streams.out.append(&bytes2wcstring(contents));

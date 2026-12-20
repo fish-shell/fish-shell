@@ -89,3 +89,9 @@ sendline("set_color --print-colors ff0 red")
 expect_str("\x1b[38;2;255;255;0mff0")
 expect_str("\x1b[31mred")
 expect_prompt()
+
+# Ensures there is a reset after printing a "color"
+sendline("set_color --print-colors red foo")
+expect_str("\x1b[31mred\x1b[m")
+expect_str("foo\x1b[m")
+expect_prompt()

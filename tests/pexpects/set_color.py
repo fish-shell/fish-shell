@@ -17,67 +17,75 @@ send, sendline, sleep, expect_prompt, expect_re, expect_str = (
 expect_prompt()
 
 # See that --print-colors prints the colors colored.
-# Note that we don't check *all* of them, just a few.
 sendline("set_color --print-colors")
-expect_str("black")
-expect_str("blue")
-expect_str("brblack")
-expect_str("brblue")
-expect_str("brcyan")
-expect_str("brgreen")
-expect_str("brmagenta")
-expect_str("brred")
-expect_str("brwhite")
-expect_str("bryellow")
-expect_str("cyan")
-expect_str("green")
-expect_str("magenta")
-# These should be anchored at the beginning of the line, no e.g. bold sequence before.
-expect_str("\n\x1b[31mred")
-expect_str("\n\x1b[37mwhite")
-expect_str("\n\x1b[33myellow")
-expect_str("normal")
+# expect_re/expect_str match on a big output blob (so no anchoring with `^..$`),
+# ignoring anything between matches (so we need a "\r\n" at both the beginning
+# and ending of a line, except that we can't match the same "\r\n" between
+# consecutive tests)
+expect_str(
+    "\x1b[30mblack\x1b[m\r\n"
+    "\x1b[34mblue\x1b[m\r\n"
+    "\x1b[90mbrblack\x1b[m\r\n"
+    "\x1b[94mbrblue\x1b[m\r\n"
+    "\x1b[96mbrcyan\x1b[m\r\n"
+    "\x1b[92mbrgreen\x1b[m\r\n"
+    "\x1b[95mbrmagenta\x1b[m\r\n"
+    "\x1b[91mbrred\x1b[m\r\n"
+    "\x1b[97mbrwhite\x1b[m\r\n"
+    "\x1b[93mbryellow\x1b[m\r\n"
+    "\x1b[36mcyan\x1b[m\r\n"
+    "\x1b[32mgreen\x1b[m\r\n"
+    "\x1b[35mmagenta\x1b[m\r\n"
+    "\x1b[31mred\x1b[m\r\n"
+    "\x1b[37mwhite\x1b[m\r\n"
+    "\x1b[33myellow\x1b[m\r\n"
+    "normal\x1b[m\r\n"
+)
 expect_prompt()
 
 sendline("set_color --background blue --print-colors")
-expect_str("black")
-expect_str("blue")
-expect_str("brblack")
-expect_str("brblue")
-expect_str("brcyan")
-expect_str("brgreen")
-expect_str("brmagenta")
-expect_str("brred")
-expect_str("brwhite")
-expect_str("bryellow")
-expect_str("cyan")
-expect_str("green")
-expect_str("magenta")
-expect_str("\x1b[31;44mred")
-expect_str("white")
-expect_str("yellow")
-expect_str("normal")
+expect_str(
+    "\x1b[30;44mblack\x1b[m\r\n"
+    "\x1b[37;44mblue\x1b[m\r\n"
+    "\x1b[90;44mbrblack\x1b[m\r\n"
+    "\x1b[94;44mbrblue\x1b[m\r\n"  # note the blue-on-blue forced to white-on-blue
+    "\x1b[96;44mbrcyan\x1b[m\r\n"
+    "\x1b[92;44mbrgreen\x1b[m\r\n"
+    "\x1b[95;44mbrmagenta\x1b[m\r\n"
+    "\x1b[91;44mbrred\x1b[m\r\n"
+    "\x1b[97;44mbrwhite\x1b[m\r\n"
+    "\x1b[93;44mbryellow\x1b[m\r\n"
+    "\x1b[36;44mcyan\x1b[m\r\n"
+    "\x1b[32;44mgreen\x1b[m\r\n"
+    "\x1b[35;44mmagenta\x1b[m\r\n"
+    "\x1b[31;44mred\x1b[m\r\n"
+    "\x1b[37;44mwhite\x1b[m\r\n"
+    "\x1b[33;44myellow\x1b[m\r\n"
+    "\x1b[44mnormal\x1b[m\r\n"
+)
 expect_prompt()
 
 # This used to crash
 sendline("set_color --print-colors --background normal")
-expect_str("black")
-expect_str("blue")
-expect_str("brblack")
-expect_str("brblue")
-expect_str("brcyan")
-expect_str("brgreen")
-expect_str("brmagenta")
-expect_str("brred")
-expect_str("brwhite")
-expect_str("bryellow")
-expect_str("cyan")
-expect_str("green")
-expect_str("magenta")
-expect_str("\n\x1b[31mred")
-expect_str("\n\x1b[37mwhite")
-expect_str("\n\x1b[33myellow")
-expect_str("normal")
+expect_str(
+    "\x1b[30mblack\x1b[m\r\n"
+    "\x1b[34mblue\x1b[m\r\n"
+    "\x1b[90mbrblack\x1b[m\r\n"
+    "\x1b[94mbrblue\x1b[m\r\n"
+    "\x1b[96mbrcyan\x1b[m\r\n"
+    "\x1b[92mbrgreen\x1b[m\r\n"
+    "\x1b[95mbrmagenta\x1b[m\r\n"
+    "\x1b[91mbrred\x1b[m\r\n"
+    "\x1b[97mbrwhite\x1b[m\r\n"
+    "\x1b[93mbryellow\x1b[m\r\n"
+    "\x1b[36mcyan\x1b[m\r\n"
+    "\x1b[32mgreen\x1b[m\r\n"
+    "\x1b[35mmagenta\x1b[m\r\n"
+    "\x1b[31mred\x1b[m\r\n"
+    "\x1b[37mwhite\x1b[m\r\n"
+    "\x1b[33myellow\x1b[m\r\n"
+    "normal\x1b[m\r\n"
+)
 expect_prompt()
 
 # ENABLE RGB MODE - turn this off if you want to test anything after this!
@@ -86,12 +94,10 @@ expect_prompt()
 
 # See that --print-colors prints the given colors.
 sendline("set_color --print-colors ff0 red")
-expect_str("\x1b[38;2;255;255;0mff0")
-expect_str("\x1b[31mred")
-expect_prompt()
-
-# Ensures there is a reset after printing a "color"
-sendline("set_color --print-colors red foo")
-expect_str("\x1b[31mred\x1b[m")
-expect_str("foo\x1b[m")
+# fmt: off
+expect_str(
+    "\x1b[38;2;255;255;0mff0\x1b[m\r\n"
+    "\x1b[31mred\x1b[m\r\n"
+)
+# fmt: on
 expect_prompt()

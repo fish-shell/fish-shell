@@ -110,6 +110,10 @@ msgid "%s option requires %s"
 msgstr "%s 選項需要 %s"
 
 #, c-format
+msgid "%s or %s"
+msgstr ""
+
+#, c-format
 msgid "%s requires a non-empty string"
 msgstr "%s 需要一個非空字串"
 

@@ -115,25 +115,6 @@ impl Color {
         c
     }
 
-    /// Returns the names of all named colors.
-    pub fn named_color_names() -> Vec<&'static wstr> {
-        // We don't use all the NAMED_COLORS but we also need room for one more.
-        let mut v = Vec::with_capacity(NAMED_COLORS.len());
-        v.extend(
-            NAMED_COLORS
-                .iter()
-                .filter_map(|&NamedColor { name, hidden, .. }| (!hidden).then_some(name)),
-        );
-
-        // "normal" isn't really a color and does not have a color palette index or
-        // RGB value. Therefore, it does not appear in the NAMED_COLORS table.
-        // However, it is a legitimate color name for the "set_color" command so
-        // include it in the publicly known list of colors. This is primarily so it
-        // appears in the output of "set_color --print-colors".
-        v.push(L!("normal"));
-        v
-    }
-
     /// Try parsing a special color name like "normal".
     fn try_parse_special(special: &wstr) -> Option<Self> {
         if simple_icase_compare(special, L!("normal")) == Ordering::Equal {
@@ -206,40 +187,65 @@ fn simple_icase_compare(s1: &wstr, s2: &wstr) -> Ordering {
     c1.cmp(c2)
 }
 
-struct NamedColor {
-    name: &'static wstr,
-    idx: u8,
-    hidden: bool,
+pub struct NamedColor {
+    pub name: &'static wstr,
+    pub idx: u8,
+    pub alias: bool,
 }
 
+// NAMED_COLORS is designed to optimize a search by name, it is not designed
+// to prevent invalid data (unsorted, missing color, duplicated non-alias)
 #[rustfmt::skip]
-const NAMED_COLORS: &[NamedColor] = &[
+pub const NAMED_COLORS: &[NamedColor] = &[
     // Keep this sorted alphabetically
-    NamedColor {name: L!("black"), idx: 0, hidden: false},
-    NamedColor {name: L!("blue"), idx: 4, hidden: false},
-    NamedColor {name: L!("brblack"), idx: 8, hidden: false},
-    NamedColor {name: L!("brblue"), idx: 12, hidden: false},
-    NamedColor {name: L!("brbrown"), idx: 11, hidden: true},
-    NamedColor {name: L!("brcyan"), idx: 14, hidden: false},
-    NamedColor {name: L!("brgreen"), idx: 10, hidden: false},
-    NamedColor {name: L!("brgrey"), idx: 8, hidden: true},
-    NamedColor {name: L!("brmagenta"), idx: 13, hidden: false},
-    NamedColor {name: L!("brown"), idx: 3, hidden: true},
-    NamedColor {name: L!("brpurple"), idx: 13, hidden: true},
-    NamedColor {name: L!("brred"), idx: 9, hidden: false},
-    NamedColor {name: L!("brwhite"), idx: 15, hidden: false},
-    NamedColor {name: L!("bryellow"), idx: 11, hidden: false},
-    NamedColor {name: L!("cyan"), idx: 6, hidden: false},
-    NamedColor {name: L!("green"), idx: 2, hidden: false},
-    NamedColor {name: L!("grey"), idx: 7, hidden: true},
-    NamedColor {name: L!("magenta"), idx: 5, hidden: false},
-    NamedColor {name: L!("purple"), idx: 5, hidden: true},
-    NamedColor {name: L!("red"), idx: 1, hidden: false},
-    NamedColor {name: L!("white"), idx: 7, hidden: false},
-    NamedColor {name: L!("yellow"), idx: 3, hidden: false},
+    NamedColor {name: L!("black"), idx: 0, alias: false},
+    NamedColor {name: L!("blue"), idx: 4, alias: false},
+    NamedColor {name: L!("brblack"), idx: 8, alias: false},
+    NamedColor {name: L!("brblue"), idx: 12, alias: false},
+    NamedColor {name: L!("brbrown"), idx: 11, alias: true},
+    NamedColor {name: L!("brcyan"), idx: 14, alias: false},
+    NamedColor {name: L!("brgreen"), idx: 10, alias: false},
+    NamedColor {name: L!("brgrey"), idx: 8, alias: true},
+    NamedColor {name: L!("brmagenta"), idx: 13, alias: false},
+    NamedColor {name: L!("brown"), idx: 3, alias: true},
+    NamedColor {name: L!("brpurple"), idx: 13, alias: true},
+    NamedColor {name: L!("brred"), idx: 9, alias: false},
+    NamedColor {name: L!("brwhite"), idx: 15, alias: false},
+    NamedColor {name: L!("bryellow"), idx: 11, alias: false},
+    NamedColor {name: L!("cyan"), idx: 6, alias: false},
+    NamedColor {name: L!("green"), idx: 2, alias: false},
+    NamedColor {name: L!("grey"), idx: 7, alias: true},
+    NamedColor {name: L!("magenta"), idx: 5, alias: false},
+    NamedColor {name: L!("purple"), idx: 5, alias: true},
+    NamedColor {name: L!("red"), idx: 1, alias: false},
+    NamedColor {name: L!("white"), idx: 7, alias: false},
+    NamedColor {name: L!("yellow"), idx: 3, alias: false},
 ];
 
 assert_sorted_by_name!(NAMED_COLORS);
+
+// Verify that all 16-color palette entries are present and that there is only
+// one non-alias for each entry
+const _: () = {
+    let mut color_count = [0; 16];
+    let mut i = 0;
+    while i < NAMED_COLORS.len() {
+        if !NAMED_COLORS[i].alias {
+            color_count[NAMED_COLORS[i].idx as usize] += 1;
+        }
+        i += 1;
+    }
+    i = 0;
+    while i < color_count.len() {
+        if color_count[i] == 0 {
+            panic!("missing main color in NAMED_COLORS");
+        } else if color_count[i] > 1 {
+            panic!("duplicated main color in NAMED_COLORS");
+        }
+
+        i += 1;
+    }
+};
 
 fn convert_color(color: Color24, colors: &[u32]) -> usize {
     fn squared_difference(a: u8, b: u8) -> u32 {

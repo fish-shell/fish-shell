@@ -20,16 +20,7 @@ fn print_colors(
 ) {
     let outp = &mut Outputter::new_buffering();
 
-    // Rebind args to named_colors if there are no args.
-    let named_colors;
-    let args = if !args.is_empty() {
-        args
-    } else {
-        named_colors = Color::named_color_names();
-        &named_colors
-    };
-
-    for color_name in args {
+    let write_color = |outp: &mut Outputter, color_name| {
         if streams.out_is_terminal() {
             let fg = Color::from_wstr(color_name).unwrap_or(Color::None);
             outp.set_text_face(TextFace::new(
@@ -43,6 +34,33 @@ fn print_colors(
         if streams.out_is_terminal() {
             outp.reset_text_face();
         }
+    };
+
+    if !args.is_empty() {
+        for color_name in args {
+            write_color(outp, color_name);
+            outp.writech('\n');
+        }
+    } else {
+        for main_color in fish_color::NAMED_COLORS.iter().filter(|color| !color.alias) {
+            let main_out = &mut Outputter::new_buffering();
+
+            write_color(main_out, main_color.name);
+            let mut str = bytes2wcstring(main_out.contents());
+
+            let aliases = fish_color::NAMED_COLORS
+                .iter()
+                .filter(|color| color.alias && color.idx == main_color.idx);
+            for alias in aliases {
+                let str_out = &mut Outputter::new_buffering();
+                write_color(str_out, alias.name);
+                str = wgettext_fmt!("%s or %s", str, bytes2wcstring(str_out.contents()));
+            }
+            outp.write_wstr(&str);
+            outp.writech('\n');
+        }
+
+        write_color(outp, L!("normal"));
         outp.writech('\n');
     }
 

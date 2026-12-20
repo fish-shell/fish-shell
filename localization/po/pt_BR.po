@@ -117,6 +117,10 @@ msgid "%s option requires %s"
 msgstr ""
 
 #, c-format
+msgid "%s or %s"
+msgstr ""
+
+#, c-format
 msgid "%s requires a non-empty string"
 msgstr ""
 

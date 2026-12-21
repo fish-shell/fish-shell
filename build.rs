@@ -2,6 +2,9 @@ use fish_build_helper::{
     env_var, fish_build_dir, target_os, target_os_is_apple, target_os_is_bsd, target_os_is_cygwin,
     workspace_root,
 };
+#[allow(unused_imports)]
+#[cfg(feature = "embed-manpages")]
+use fish_build_man_pages::phantom_function;
 use rsconf::Target;
 use std::path::{Path, PathBuf};
 

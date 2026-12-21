@@ -297,6 +297,11 @@ pub enum CharInputStyle {
 const WAIT_ON_ESCAPE_DEFAULT: usize = 30;
 static WAIT_ON_ESCAPE_MS: AtomicUsize = AtomicUsize::new(WAIT_ON_ESCAPE_DEFAULT);
 
+const fn usize_to_u64(x: usize) -> u64 {
+    const _: () = assert!(size_of::<usize>() <= size_of::<u64>());
+    x as u64
+}
+
 const WAIT_ON_SEQUENCE_KEY_INFINITE: usize = usize::MAX;
 static WAIT_ON_SEQUENCE_KEY_MS: AtomicUsize = AtomicUsize::new(WAIT_ON_SEQUENCE_KEY_INFINITE);
 
@@ -718,7 +723,7 @@ pub trait InputEventQueuer {
             if self.paste_is_buffering() || self.is_blocked_querying() {
                 historical_millis(300)
             } else {
-                historical_millis(WAIT_ON_ESCAPE_DEFAULT)
+                historical_millis(usize_to_u64(WAIT_ON_ESCAPE_DEFAULT))
             },
         ) {
             flog!(

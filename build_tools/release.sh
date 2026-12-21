@@ -204,7 +204,7 @@ echo '
             "comment": "Approved via ./build_tools/release.sh"
         }
     ' |
-gh_pending_deployments --method POST --input=-
+    gh_pending_deployments --method POST --input=-
 }
 
 actual_tag_oid=$(git ls-remote "$remote" |

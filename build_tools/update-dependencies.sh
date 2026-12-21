@@ -30,6 +30,7 @@ update_gh_action actions/checkout
 update_gh_action actions/download-artifact
 update_gh_action actions/github-script
 update_gh_action actions/upload-artifact
+update_gh_action astral-sh/setup-uv
 update_gh_action dessant/lock-threads
 update_gh_action EmbarkStudios/cargo-deny-action
 update_gh_action msys2/setup-msys2

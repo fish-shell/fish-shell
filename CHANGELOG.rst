@@ -1,5 +1,5 @@
-fish ?.?.? (released ???)
-=========================
+fish 4.10.0 (released December 21, 2026)
+========================================
 
 Deprecations and removed features
 ---------------------------------

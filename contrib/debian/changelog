@@ -1,3 +1,11 @@
+fish (4.10.0-1) stable; urgency=medium
+
+  * Release of new version 4.10.0.
+
+  See https://github.com/fish-shell/fish-shell/releases/tag/4.10.0 for details.
+
+ -- Johannes Altmanninger <aclopte@gmail.com>  Mon, 21 Dec 2026 17:34:36 +0100
+
 fish (4.9.3-1) stable; urgency=medium
 
   * Release of new version 4.9.3.

@@ -93,9 +93,9 @@ jobs:
         run: |
           set -x
           cargo build --release --target x86_64-unknown-linux-musl --bin fish
-          CFLAGS="-D_FORTIFY_SOURCE=2" \
-            CC=aarch64-linux-gnu-gcc \
-            RUSTFLAGS="-C linker=aarch64-linux-gnu-gcc -C link-arg=-lgcc -C link-arg=-D_FORTIFY_SOURCE=0" \
+          CFLAGS_aarch64_unknown_linux_musl="-D_FORTIFY_SOURCE=0" \
+            CC_aarch64_unknown_linux_musl=aarch64-linux-gnu-gcc \
+            RUSTFLAGS="-C linker=aarch64-linux-gnu-gcc -C link-arg=-lgcc" \
             cargo build --release --target aarch64-unknown-linux-musl --bin fish
       - name: Compress
         run: |

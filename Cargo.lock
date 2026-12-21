@@ -339,7 +339,6 @@ dependencies = [
  "fish-fluent-extraction",
  "fish-gettext",
  "fish-gettext-extraction",
- "fish-gettext-mo-file-parser",
  "fish-localization",
  "fish-printf",
  "fish-tempfile",
@@ -357,7 +356,6 @@ dependencies = [
  "num-traits",
  "once_cell",
  "pcre2",
- "phf_codegen",
  "portable-atomic",
  "rand",
  "rsconf",
@@ -409,7 +407,6 @@ name = "fish-fallback"
 version = "0.0.0"
 dependencies = [
  "fish-build-helper",
- "fish-common",
  "fish-widecharwidth",
  "fish-widestring",
  "libc",

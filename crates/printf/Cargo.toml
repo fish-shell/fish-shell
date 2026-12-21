@@ -9,10 +9,12 @@ license = "MIT"
 
 [dependencies]
 assert_matches.workspace = true
-libc.workspace = true
 unicode-segmentation.workspace = true
 unicode-width.workspace = true
 widestring = { workspace = true, optional = true }
+
+[dev-dependencies]
+libc.workspace = true
 
 [lints]
 workspace = true

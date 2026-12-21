@@ -171,8 +171,6 @@ serial_test.workspace = true
 [build-dependencies]
 cc.workspace = true
 fish-build-helper.workspace = true
-fish-gettext-mo-file-parser.workspace = true
-phf_codegen = { workspace = true, optional = true }
 rsconf.workspace = true
 rustc_version.workspace = true
 

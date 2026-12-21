@@ -717,10 +717,8 @@ pub trait InputEventQueuer {
             unsafe { BorrowedFd::borrow_raw(fd) },
             if self.paste_is_buffering() || self.is_blocked_querying() {
                 historical_millis(300)
-            } else if buffer == b"\x1b" {
-                Duration::from_millis(1) // distinguish legacy escape
             } else {
-                historical_millis(30)
+                historical_millis(WAIT_ON_ESCAPE_DEFAULT)
             },
         ) {
             flog!(

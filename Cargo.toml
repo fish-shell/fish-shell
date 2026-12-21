@@ -118,7 +118,6 @@ readme = "README.rst"
 assert_matches.workspace = true
 cfg-if.workspace = true
 fish-build-helper.workspace = true
-fish-build-man-pages = { workspace = true, optional = true }
 fish-color.workspace = true
 fish-common.workspace = true
 fish-fallback.workspace = true
@@ -171,6 +170,7 @@ serial_test.workspace = true
 [build-dependencies]
 cc.workspace = true
 fish-build-helper.workspace = true
+fish-build-man-pages = { workspace = true, optional = true }
 rsconf.workspace = true
 rustc_version.workspace = true
 

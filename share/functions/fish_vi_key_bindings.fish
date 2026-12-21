@@ -1,9 +1,11 @@
 function fish_vi_dec
-    fish_vi_inc_dec dec
+    set -l count (__fish_vi_consume_count __fish_vi_count)
+    fish_vi_inc_dec dec $count
 end
 
 function fish_vi_inc
-    fish_vi_inc_dec inc
+    set -l count (__fish_vi_consume_count __fish_vi_count)
+    fish_vi_inc_dec inc $count
 end
 
 function fish_vi_arg_digit --description 'Accumulate a digit for the next command'
@@ -258,10 +260,10 @@ function fish_vi_inc_dec --description 'increment or decrement the number below 
         end
     end
 
-    if [ $argv = inc ]
-        set number (math -- $found + 1)
-    else if [ $argv = dec ]
-        set number (math -- $found - 1)
+    if [ $argv[1] = inc ]
+        set number (math -- $found + $argv[2])
+    else if [ $argv[1] = dec ]
+        set number (math -- $found - $argv[2])
     end
 
     set --local number_abs (string trim --left --chars=- -- $number)

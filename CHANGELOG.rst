@@ -36,7 +36,7 @@ Regression fixes:
 - (From 4.8.0) ``disown`` now expands :ref:`job specifications <syntax-job-control>` like ``%1``, and autoloading it no longer defines or overwrites the ``wait`` function (:issue:`13113`).
 - (From 4.4.0) ``backward-kill-path-component`` (:kbd:`ctrl-w`) kills once again join into a single killring entry, so one yank brings back everything killed (:issue:`13154`).
 - (From 4.2.0) crash when running ``commandline -f execute`` from a ``fish_prompt`` event handler (:issue:`13104`).
-- (From 4.0.0) Short options are no longer offered as completions if an old-style completion matches (like `-foo`).
+- (From 4.0.0) Short options are no longer offered as completions if an old-style completion matches (like ``-foo``).
 
 fish 4.9.3 (released September 08, 2026)
 ========================================

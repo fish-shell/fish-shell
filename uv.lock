@@ -3,7 +3,7 @@ revision = 3
 requires-python = ">=3.13"
 
 [options]
-exclude-newer = "2026-09-24T22:00:00Z"
+exclude-newer = "2026-09-24T00:00:00Z"
 
 [[package]]
 name = "alabaster"

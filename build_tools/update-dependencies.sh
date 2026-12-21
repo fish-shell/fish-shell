@@ -9,8 +9,7 @@ command -v updatecli
 command -v uv
 sort --version-sort </dev/null
 
-# TODO This is copied from .github/actions/install-sphinx/action.yml
-uv lock --check --exclude-newer="$(awk -F'"' <uv.lock '/^exclude-newer[[:space:]]*=/ {print $2}')"
+uv lock --check
 
 update_gh_action() {
     repo=$1
@@ -39,8 +38,11 @@ update_gh_action vmactions/freebsd-vm
 
 updatecli "${@:-apply}"
 
-# Python version constraints may have changed.
-uv lock --upgrade --exclude-newer="$(date --date='7 days ago' --iso-8601)"
+workspace_root=$(dirname "$0")/..
+sed -i "s/exclude-newer = .*/exclude-newer = $(date --date='7 days ago' --iso-8601)T00:00:00Z" \
+    "$workspace_root"/pyproject.toml
+# Python version constraints or date (for cooldown) may have changed.
+uv lock --upgrade
 
 from_gh() {
     repo=$1

@@ -15,5 +15,8 @@ test = [
     "vermin>=1.8.0",
 ]
 
+[tool.uv]
+exclude-newer = "2026-09-24T00:00:00Z"
+
 [tool.uv.sources]
 sphinx-markdown-builder = { git = "https://github.com/liran-funaro/sphinx-markdown-builder", rev = "7c4daaf39a92f93deec948ecc1772e23bac44588" }

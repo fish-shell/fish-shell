@@ -12,7 +12,7 @@ runs:
         sudo pip install uv --break-system-packages
         command -v uv
         # Check that pyproject.toml and the lock file are in sync.
-        uv lock --check --exclude-newer="$(awk -F'"' <uv.lock '/^exclude-newer[[:space:]]*=/ {print $2}')"
+        uv lock --check
         uv venv ~/.local --allow-existing
         uv pip install --group=dev
         # Smoke test.

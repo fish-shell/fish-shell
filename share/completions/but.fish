@@ -1,0 +1,1 @@
+but completions fish | source

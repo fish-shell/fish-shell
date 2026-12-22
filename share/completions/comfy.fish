@@ -1,0 +1,1 @@
+comfy --show-completion | source

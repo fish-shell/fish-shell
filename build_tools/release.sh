@@ -101,7 +101,9 @@ milestone_number() {
         '
 }
 milestone_number=$(milestone_number "$milestone_version")
-[ -n "$milestone_number" ]
+if [ "$repository_owner" = fish-shell ]; then
+    [ -n "$milestone_number" ]
+fi
 
 changelog_title="fish $version (released $(date +'%B %d, %Y'))"
 sed -i \
@@ -270,13 +272,15 @@ do
     sleep 20
 done
 
-gh_api_repo milestones/"$milestone_number" \
-    --method PATCH --raw-field state=closed
-next_minor_version=$(echo "$minor_version" |
-    awk -F. '{ printf "%s.%s", $1, $2+1 }')
-if [ -z "$(milestone_number "$next_minor_version")" ]; then
-    gh_api_repo milestones --method POST \
-        --raw-field title="fish $next_minor_version"
+if [ -n "$milestone_number" ]; then
+    gh_api_repo milestones/"$milestone_number" \
+        --method PATCH --raw-field state=closed
+    next_minor_version=$(echo "$minor_version" |
+        awk -F. '{ printf "%s.%s", $1, $2+1 }')
+    if [ -z "$(milestone_number "$next_minor_version")" ]; then
+        gh_api_repo milestones --method POST \
+            --raw-field title="fish $next_minor_version"
+    fi
 fi
 
 (

@@ -14,6 +14,7 @@ Deprecations and removed features
 
 Interactive improvements
 ------------------------
+- Mount point completions (for example for ``umount``) now also work when the path is typed relative to the current directory or with a leading ``~/`` (:issue:`12513`).
 - Completion options `--no-files` and `--force-files` on a wrapping command now take precedence over such options on the commands it wraps.
 - ``history clear`` empties the history file instead of deleting it, preventing future shells from reimporting bash history (:issue:`12976`).
 - Fixed a glitch in the initial prompt when the terminal is resized during early startup (:issue:`12995`).

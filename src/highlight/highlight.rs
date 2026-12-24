@@ -408,6 +408,46 @@ pub fn autosuggest_validate_from_history(
     true
 }
 
+// Highlight literal zero indices without attempting to validate arbitrary slice expressions.
+fn color_zero_slice_indices(slice: &wstr, colors: &mut [HighlightSpec]) {
+    let end = slice.len() - 1;
+    let body = &slice[1..end];
+
+    // Only inspect simple numeric slices. Leave more complex expressions unchanged
+    if !body
+        .chars()
+        .all(|c| c.is_ascii_digit() || c.is_whitespace() || matches!(c, '+' | '-' | '.'))
+    {
+        return;
+    }
+
+    let mut pos = 1;
+    while pos < end {
+        if !matches!(slice.char_at(pos), '+' | '-') && !slice.char_at(pos).is_ascii_digit() {
+            pos += 1;
+            continue;
+        }
+
+        let start = pos;
+        if matches!(slice.char_at(pos), '+' | '-') {
+            pos += 1;
+        }
+
+        let digits_start = pos;
+        while pos < end && slice.char_at(pos).is_ascii_digit() {
+            pos += 1;
+        }
+
+        if pos > digits_start && slice[digits_start..pos].chars().all(|c| c == '0') {
+            colors[start..pos].fill(HighlightSpec::with_fg(HighlightRole::Error));
+        }
+
+        if pos == digits_start {
+            pos += 1;
+        }
+    }
+}
+
 // Highlights the variable starting with 'in', setting colors within the 'colors' array. Returns the
 // number of characters consumed.
 fn color_variable(inp: &wstr, colors: &mut [HighlightSpec]) -> usize {
@@ -447,13 +487,18 @@ fn color_variable(inp: &wstr, colors: &mut [HighlightSpec]) -> usize {
         }
     }
 
-    // Handle a slice, up to dollar_count of them. Note that we currently don't do any validation of
-    // the slice's contents, e.g. $foo[blah] will not show an error even though it's invalid.
+    // Handle up to dollar_count slices. Highlight literal zero indices as errors,
+    // but leave other invalid slice contents, such as $foo[blah], unchecked.
     for _slice_count in 0..dollar_count {
         match slice_length(&inp[idx..]) {
             Some(slice_len) if slice_len > 0 => {
                 colors[idx] = HighlightSpec::with_fg(HighlightRole::Operat);
                 colors[idx + slice_len - 1] = HighlightSpec::with_fg(HighlightRole::Operat);
+
+                color_zero_slice_indices(
+                    &inp[idx..idx + slice_len],
+                    &mut colors[idx..idx + slice_len],
+                );
                 idx += slice_len;
             }
             Some(_slice_len) => {
@@ -1429,7 +1474,7 @@ mod tests {
                     nospace: false,
                 }
             };
-            ( ( $text:literal, $color:expr, ns ) ) => {
+            ( ( $text:expr, $color:expr, ns ) ) => {
                 HighlightComponent {
                     text: $text,
                     color: $color,
@@ -1488,6 +1533,67 @@ mod tests {
 
         with_overridden_feature(FeatureFlag::AmpersandNoBgInToken, true, || {
             let fg = HighlightSpec::with_fg;
+
+            // Array indices are one-based. A literal zero is invalid
+            validate!(
+                ("echo", fg(HighlightRole::Builtin)),
+                ("$history[", fg(HighlightRole::Operat)),
+                ("0", fg(HighlightRole::Error), ns),
+                ("]", fg(HighlightRole::Operat), ns),
+            );
+
+            // Valid positive indices must retain their normal highlighting
+            validate!(
+                ("echo", fg(HighlightRole::Builtin)),
+                ("$history[", fg(HighlightRole::Operat)),
+                ("1", fg(HighlightRole::Param), ns),
+                ("]", fg(HighlightRole::Operat), ns),
+            );
+
+            // Negative indices are valid in fish.
+            validate!(
+                ("echo", fg(HighlightRole::Builtin)),
+                ("$history[", fg(HighlightRole::Operat)),
+                ("-1", fg(HighlightRole::Param), ns),
+                ("]", fg(HighlightRole::Operat), ns),
+            );
+
+            // Leading zeros and explicitly signed zero are invalid
+            for zero in ["00", "+0", "-0", "000"] {
+                validate!(
+                    ("echo", fg(HighlightRole::Builtin)),
+                    ("$history[", fg(HighlightRole::Operat)),
+                    (zero, fg(HighlightRole::Error), ns),
+                    ("]", fg(HighlightRole::Operat), ns),
+                );
+            }
+
+            // Zero is invalid at either end of a range
+            validate!(
+                ("echo", fg(HighlightRole::Builtin)),
+                ("$history[", fg(HighlightRole::Operat)),
+                ("0", fg(HighlightRole::Error), ns),
+                ("..1", fg(HighlightRole::Param), ns),
+                ("]", fg(HighlightRole::Operat), ns),
+            );
+
+            validate!(
+                ("echo", fg(HighlightRole::Builtin)),
+                ("$history[", fg(HighlightRole::Operat)),
+                ("1..", fg(HighlightRole::Param), ns),
+                ("0", fg(HighlightRole::Error), ns),
+                ("]", fg(HighlightRole::Operat), ns),
+            );
+
+            // Nonzero indices and valid ranges must not be marked as errors.
+            for valid in ["10", "100", "1..3", "1..-1", "-2..-1"] {
+                validate!(
+                    ("echo", fg(HighlightRole::Builtin)),
+                    ("$history[", fg(HighlightRole::Operat)),
+                    (valid, fg(HighlightRole::Param), ns),
+                    ("]", fg(HighlightRole::Operat), ns),
+                );
+            }
 
             // Verify variables and wildcards in commands using /bin/cat.
             let vars = parser.vars();

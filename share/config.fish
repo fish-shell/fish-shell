@@ -27,14 +27,24 @@ if test -n "$XDG_DATA_DIRS"
     set xdg_data_dirs (string replace -r '([^/])/$' '$1' -- $xdg_data_dirs)/fish
 end
 
+if not set -q __fish_data_dir
+    set -g __fish_data_dir (status get-file config.fish | string replace -r '/config\.fish$' '')
+end
+
 set -g __fish_vendor_completionsdirs
 set -g __fish_vendor_functionsdirs
 set -g __fish_vendor_confdirs
 # Don't load vendor directories when running unit tests
 if not set -q FISH_UNIT_TESTS_RUNNING
-    set __fish_vendor_completionsdirs $__fish_user_data_dir/vendor_completions.d $xdg_data_dirs/vendor_completions.d
-    set __fish_vendor_functionsdirs $__fish_user_data_dir/vendor_functions.d $xdg_data_dirs/vendor_functions.d
-    set __fish_vendor_confdirs $__fish_user_data_dir/vendor_conf.d $xdg_data_dirs/vendor_conf.d
+    if set -q __fish_no_config
+        set __fish_vendor_completionsdirs $xdg_data_dirs/vendor_completions.d
+        set __fish_vendor_functionsdirs $xdg_data_dirs/vendor_functions.d
+        set __fish_vendor_confdirs $xdg_data_dirs/vendor_conf.d
+    else
+        set __fish_vendor_completionsdirs $__fish_user_data_dir/vendor_completions.d $xdg_data_dirs/vendor_completions.d
+        set __fish_vendor_functionsdirs $__fish_user_data_dir/vendor_functions.d $xdg_data_dirs/vendor_functions.d
+        set __fish_vendor_confdirs $__fish_user_data_dir/vendor_conf.d $xdg_data_dirs/vendor_conf.d
+    end
 
     # Ensure that extra directories are always included.
     if not contains -- $__extra_completionsdir $__fish_vendor_completionsdirs
@@ -52,12 +62,22 @@ end
 # default functions/completions are included in the respective path.
 
 if not set -q fish_function_path
-    set fish_function_path $__fish_config_dir/functions $__fish_sysconf_dir/functions $__fish_vendor_functionsdirs
+    if set -q __fish_no_config
+        set fish_function_path $__fish_data_dir/functions
+    else
+        set fish_function_path $__fish_config_dir/functions $__fish_sysconf_dir/functions $__fish_vendor_functionsdirs
+        set -a fish_function_path $__fish_data_dir/functions
+    end
 end
 
 if not set -q fish_complete_path
-    set fish_complete_path $__fish_config_dir/completions $__fish_sysconf_dir/completions $__fish_vendor_completionsdirs
-    set -a fish_complete_path $__fish_cache_dir/generated_completions
+    if set -q __fish_no_config
+        set fish_complete_path $__fish_data_dir/completions
+        set -a fish_complete_path $__fish_cache_dir/generated_completions
+    else
+        set fish_complete_path $__fish_config_dir/completions $__fish_sysconf_dir/completions $__fish_vendor_completionsdirs
+        set -a fish_complete_path $__fish_data_dir/completions $__fish_cache_dir/generated_completions
+    end
 end
 
 # Add a handler for when fish_user_path changes, so we can apply the same changes to PATH
@@ -153,13 +173,15 @@ end
 # As last part of initialization, source the conf directories.
 # Implement precedence (User > Admin > Extra (e.g. vendors) > Fish) by basically doing "basename".
 set -l sourcelist
-for file in $__fish_config_dir/conf.d/*.fish $__fish_sysconf_dir/conf.d/*.fish $__fish_vendor_confdirs/*.fish
-    set -l basename (string replace -r '^.*/' '' -- $file)
-    contains -- $basename $sourcelist
-    and continue
-    set sourcelist $sourcelist $basename
-    # Also skip non-files or unreadable files.
-    # This allows one to use e.g. symlinks to /dev/null to "mask" something (like in systemd).
-    test -f $file -a -r $file
-    and source $file
+if not set -q __fish_no_config
+    for file in $__fish_config_dir/conf.d/*.fish $__fish_sysconf_dir/conf.d/*.fish $__fish_vendor_confdirs/*.fish
+        set -l basename (string replace -r '^.*/' '' -- $file)
+        contains -- $basename $sourcelist
+        and continue
+        set sourcelist $sourcelist $basename
+        # Also skip non-files or unreadable files.
+        # This allows one to use e.g. symlinks to /dev/null to "mask" something (like in systemd).
+        test -f $file -a -r $file
+        and source $file
+    end
 end

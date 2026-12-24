@@ -56,6 +56,44 @@ echo $status
 #CHECK: 126
 rm file.fish
 
+# Python files without a shebang must not be executed by /bin/sh.
+printf '%s\n' '# Python file without a shebang' >file.py
+chmod a+x file.py
+
+set -g fish_use_posix_spawn 1
+./file.py
+echo $status
+# CHECK: 126
+# CHECKERR: exec: {{.*}}
+# CHECKERR: exec: {{.*}}
+
+set -g fish_use_posix_spawn 0
+./file.py
+echo $status
+# CHECK: 126
+# CHECKERR: exec: {{.*}}
+# CHECKERR: exec: {{.*}}
+
+rm file.py
+
+# Python scripts with a valid shebang must still execute normally.
+printf '%s\n' '#!/usr/bin/env python3' 'print("PYTHON_SHEBANG_EXECUTED")' >file.py
+chmod a+x file.py
+
+set -g fish_use_posix_spawn 1
+./file.py
+echo $status
+#CHECK: PYTHON_SHEBANG_EXECUTED
+#CHECK: 0
+
+set -g fish_use_posix_spawn 0
+./file.py
+echo $status
+#CHECK: PYTHON_SHEBANG_EXECUTED
+#CHECK: 0
+
+rm file.py
+
 # On to NUL bytes.
 # The heuristic is that there must be a line containing a lowercase letter before the first NUL byte.
 echo -n -e 'true\n\x00' >file

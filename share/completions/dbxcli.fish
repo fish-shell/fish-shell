@@ -1,0 +1,1 @@
+dbxcli completion fish | source

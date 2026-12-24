@@ -1,6 +1,7 @@
 # localization: skip(private)
 function __fish_argcomplete_complete
     set -lx _ARGCOMPLETE 1
+    set -lx _ARGCOMPLETE_DFS \t
     set -lx _ARGCOMPLETE_IFS \n
     set -lx _ARGCOMPLETE_SUPPRESS_SPACE 1
     set -lx _ARGCOMPLETE_SHELL fish

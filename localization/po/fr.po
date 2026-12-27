@@ -35344,6 +35344,9 @@ msgstr "Conserver le journal une fois le travail terminé (par défaut)"
 msgid "Keep the right end of the line visible on overflow"
 msgstr ""
 
+msgid "Keep the selected message without opening an editor"
+msgstr ""
+
 msgid "Keep the user home directory after deletion"
 msgstr ""
 
@@ -43040,6 +43043,9 @@ msgid "Open docs for a package in a web browser"
 msgstr ""
 
 msgid "Open editor"
+msgstr ""
+
+msgid "Open editor to combine the messages of the folded commits"
 msgstr ""
 
 msgid "Open editor to modify commit message"
@@ -68168,6 +68174,9 @@ msgid "Spoof source port number"
 msgstr ""
 
 msgid "Spotlight-like search"
+msgstr ""
+
+msgid "Squash a range of commits"
 msgstr ""
 
 msgid "Squash changes from other branch as a single commit"

@@ -1689,18 +1689,22 @@ complete -f -c git -n '__fish_git_using_command grep' -l no-index -d 'Search fil
 complete -f -c git -n '__fish_git_using_command grep' -l recurse-submodules -d 'Recursively search in each submodule'
 
 ### history
-set -l git_history_commands drop fixup reword split
+set -l git_history_commands drop fixup reword squash split
 complete -f -c git -n __fish_git_needs_command -a history -d 'Rewrite history'
 complete -f -c git -n "__fish_git_using_command history" -n "not __fish_seen_subcommand_from $git_history_commands" -a drop -d 'Remove a commit from the history'
 complete -f -c git -n "__fish_git_using_command history" -n "not __fish_seen_subcommand_from $git_history_commands" -a fixup -d 'Fixup a commit'
 complete -f -c git -n "__fish_git_using_command history" -n "not __fish_seen_subcommand_from $git_history_commands" -a reword -d 'Rewrite a commit message'
+complete -f -c git -n "__fish_git_using_command history" -n "not __fish_seen_subcommand_from $git_history_commands" -a squash -d 'Squash a range of commits'
 complete -f -c git -n "__fish_git_using_command history" -n "not __fish_seen_subcommand_from $git_history_commands" -a split -d 'Split up a commit'
 
-complete -f -c git -n '__fish_git_using_command history' -n '__fish_seen_subcommand_from drop fixup reword split' -l dry-run -d 'Do not update references'
-complete -x -c git -n '__fish_git_using_command history' -n '__fish_seen_subcommand_from drop fixup reword split' -l update-refs -a 'branches head'
+complete -f -c git -n '__fish_git_using_command history' -n '__fish_seen_subcommand_from drop fixup reword squash split' -l dry-run -d 'Do not update references'
+complete -x -c git -n '__fish_git_using_command history' -n '__fish_seen_subcommand_from drop fixup reword squash split' -l update-refs -a 'branches head'
 complete -x -c git -n '__fish_git_using_command history' -n '__fish_seen_subcommand_from drop fixup reword' -ka '(__fish_git_recent_commits)'
 complete -f -c git -n '__fish_git_using_command history' -n '__fish_seen_subcommand_from fixup' -l reedit-message -d 'Open editor to modify commit message'
 complete -x -c git -n '__fish_git_using_command history' -n '__fish_seen_subcommand_from drop fixup' -l empty -a 'drop keep abort'
+complete -f -c git -n '__fish_git_using_command history' -n '__fish_seen_subcommand_from squash' -l edit -d 'Open editor to combine the messages of the folded commits'
+complete -f -c git -n '__fish_git_using_command history' -n '__fish_seen_subcommand_from squash' -l no-edit -d 'Keep the selected message without opening an editor'
+complete -f -c git -n '__fish_git_using_command history' -n '__fish_seen_subcommand_from squash' -ka '(__fish_git_ranges)'
 complete -x -c git -n '__fish_git_using_command history' -n '__fish_seen_subcommand_from split' -n 'not contains -- -- (commandline -xpc)' -ka '(__fish_git_recent_commits)'
 complete -F -c git -n '__fish_git_using_command history' -n '__fish_seen_subcommand_from split' -n 'contains -- -- (commandline -xpc)'
 

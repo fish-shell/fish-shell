@@ -10,8 +10,7 @@ for workspace in json.load(sys.stdin)["workspaces"]:
         and return
     end
 
-    # Fallback
-    tmuxp ls 2>/dev/null
+    tmuxp ls 2>/dev/null | string trim --left
 end
 
 complete -c tmuxp -f

@@ -1,5 +1,16 @@
 function __fish_tmuxp_ls
-    tmuxp ls 2>/dev/null
+    if set -l python (__fish_anypython)
+        tmuxp ls --json 2>/dev/null | command $python -S -c '
+import json, sys
+
+for workspace in json.load(sys.stdin)["workspaces"]:
+    if workspace["source"] == "global":
+        print(workspace["name"])
+' 2>/dev/null
+        and return
+    end
+
+    tmuxp ls 2>/dev/null | string trim --left
 end
 
 complete -c tmuxp -f

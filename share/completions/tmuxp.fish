@@ -1,6 +1,6 @@
 function __fish_tmuxp_ls
-    if command -q python3
-        tmuxp ls --json 2>/dev/null | command python3 -S -c '
+    if set -l python (__fish_anypython)
+        tmuxp ls --json 2>/dev/null | command $python -S -c '
 import json, sys
 
 for workspace in json.load(sys.stdin)["workspaces"]:

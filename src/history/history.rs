@@ -145,7 +145,7 @@ impl LruCacheExt for LruCache<WString, HistoryItem> {
         // and add it. Note that calling get_node promotes the node to the front.
         let key = item.str();
         if let Some(node) = self.get_mut(key) {
-            node.timestamps.update_last_added(item.timestamps);
+            node.timing.update_last_added(item.timing);
             // What to do about paths here? Let's just ignore them.
         } else {
             self.put(key.to_owned(), item);
@@ -159,8 +159,8 @@ pub type PathList = Vec<WString>;
 pub struct HistoryItem {
     /// The actual contents of the entry.
     contents: WString,
-    /// Creation times of this history entry.
-    timestamps: Timestamps,
+    /// Creation times and duration
+    timing: Timing,
     /// Paths that we require to be valid for this item to be autosuggested.
     required_paths: Vec<WString>,
     /// Whether to write this item to disk.
@@ -168,30 +168,35 @@ pub struct HistoryItem {
 }
 
 #[derive(Clone, Debug, PartialEq)]
-pub(super) struct Timestamps {
+pub(super) struct Timing {
     /// Time of most recent re-creation.
     pub(super) last_added: SystemTime,
     /// Original creation time for the entry.
     pub(super) first_added: SystemTime,
+    /// Execution time of the most recent run, in milliseconds, if known.
+    pub(super) duration_ms: Option<u64>,
 }
 
-impl Timestamps {
-    fn update_last_added(&mut self, new: Timestamps) {
-        self.last_added = self.last_added.max(new.last_added);
+impl Timing {
+    fn update_last_added(&mut self, new: Timing) {
+        if new.last_added >= self.last_added {
+            self.last_added = new.last_added;
+            self.duration_ms = new.duration_ms;
+        }
     }
 }
 
 impl HistoryItem {
-    /// Construct from a text, timestamp, and optional identifier.
+    /// Construct a history item from its text, timing, and persistence mode.
     /// If `persist_mode` is not [`PersistenceMode::Disk`], then do not write this item to disk.
     pub(super) fn new(
         s: WString,
-        timestamps: Timestamps,
+        timing: Timing,
         persist_mode: PersistenceMode, /*=Disk*/
     ) -> Self {
         Self {
             contents: s,
-            timestamps,
+            timing,
             required_paths: vec![],
             persist_mode,
         }
@@ -250,12 +255,16 @@ impl HistoryItem {
 
     /// Returns the timestamp of when this history item was last added.
     pub fn last_added_timestamp(&self) -> SystemTime {
-        self.timestamps.last_added
+        self.timing.last_added
     }
 
     /// Returns the timestamp for creating this history item.
     pub fn first_added_timestamp(&self) -> SystemTime {
-        self.timestamps.first_added
+        self.timing.first_added
+    }
+
+    pub(super) fn duration_ms(&self) -> Option<u64> {
+        self.timing.duration_ms
     }
 
     /// Returns whether this item should be persisted (written to disk).
@@ -275,8 +284,7 @@ impl HistoryItem {
         self.required_paths = paths;
     }
 
-    /// We can merge two items if they are the same command. We use the more recent timestamp, more
-    /// recent identifier, and the longer list of required paths.
+    /// Keep the latest timestamp and duration, and the longer list of required paths.
     fn merge(&mut self, item: HistoryItem) -> Result<(), HistoryItem> {
         // We can only merge items if they agree on their text and persistence mode.
         if self.contents != item.contents || self.persist_mode != item.persist_mode {
@@ -284,7 +292,7 @@ impl HistoryItem {
         }
 
         // Ok, merge this item.
-        self.timestamps.update_last_added(item.timestamps);
+        self.timing.update_last_added(item.timing);
         if self.required_paths.len() < item.required_paths.len() {
             self.required_paths = item.required_paths;
         }
@@ -423,7 +431,7 @@ impl HistoryImpl {
     }
 
     /// Returns a timestamp for new items - see the implementation for a subtlety.
-    fn timestamps_as_of_now(&self) -> Timestamps {
+    fn timing_as_of_now(&self) -> Timing {
         let mut now = SystemTime::now();
         // Big hack: do not allow timestamps equal to our boundary date. This is because we include
         // items whose timestamps are equal to our boundary when reading old history, so we can catch
@@ -438,9 +446,10 @@ impl HistoryImpl {
         {
             now += Duration::from_secs(1);
         }
-        Timestamps {
+        Timing {
             last_added: now,
             first_added: now,
+            duration_ms: None,
         }
     }
 
@@ -900,7 +909,7 @@ impl HistoryImpl {
     fn populate_from_bash<R: BufRead>(&mut self, contents: R) {
         // Process the entire history file until EOF is observed.
         // Pretend all items were created at this time.
-        let timestamps = self.timestamps_as_of_now();
+        let timing = self.timing_as_of_now();
         for line in contents.split(b'\n') {
             let Ok(line) = line else {
                 break;
@@ -910,7 +919,7 @@ impl HistoryImpl {
             // Add this line if it doesn't contain anything we know we can't handle.
             if should_import_bash_history_line(&wide_line) {
                 self.add(
-                    HistoryItem::new(wide_line, timestamps.clone(), PersistenceMode::Disk),
+                    HistoryItem::new(wide_line, timing.clone(), PersistenceMode::Disk),
                     /*pending=*/ false,
                     /*do_save=*/ false,
                 );
@@ -1204,8 +1213,8 @@ impl History {
 
     pub fn add_commandline(&self, s: WString) {
         let mut imp = self.imp();
-        let timestamps = imp.timestamps_as_of_now();
-        let item = HistoryItem::new(s, timestamps, PersistenceMode::Disk);
+        let timing = imp.timing_as_of_now();
+        let item = HistoryItem::new(s, timing, PersistenceMode::Disk);
         imp.add(item, false, true);
     }
 
@@ -1310,7 +1319,7 @@ impl History {
         let mut imp = self.imp();
 
         // Make our history item.
-        let item = HistoryItem::new(s.to_owned(), imp.timestamps_as_of_now(), persist_mode);
+        let item = HistoryItem::new(s.to_owned(), imp.timing_as_of_now(), persist_mode);
         let to_disk = persist_mode == PersistenceMode::Disk;
 
         if wants_file_detection {
@@ -1790,7 +1799,7 @@ mod tests {
         common::ESCAPE_TEST_CHAR,
         env::{EnvMode, EnvSetMode, EnvStack},
         fs::{LockedFile, WriteMethod},
-        history::{HistoryId, Timestamps},
+        history::{HistoryId, Timing},
         prelude::*,
         tests::prelude::test_init,
         wutil::{wstat, wunlink},
@@ -1807,6 +1816,25 @@ mod tests {
         sync::Arc,
         time::{Duration, SystemTime, UNIX_EPOCH},
     };
+
+    #[test]
+    fn duration_follows_last_added() {
+        let run = |seconds, duration_ms| Timing {
+            first_added: UNIX_EPOCH + Duration::from_secs(seconds),
+            last_added: UNIX_EPOCH + Duration::from_secs(seconds),
+            duration_ms,
+        };
+        let mut timing = run(1, Some(10));
+        timing.update_last_added(run(2, Some(20)));
+        timing.update_last_added(run(1, Some(30)));
+        assert_eq!(timing.first_added, run(1, None).first_added);
+        assert_eq!(timing.last_added, run(2, None).last_added);
+        assert_eq!(timing.duration_ms, Some(20));
+
+        // Multiple commands may have the same second-resolution timestamp.
+        timing.update_last_added(run(2, None));
+        assert_eq!(timing.duration_ms, None);
+    }
 
     fn history_contains(history: &History, txt: &wstr) -> bool {
         for i in 1.. {
@@ -1975,11 +2003,12 @@ mod tests {
 
             // Record this item.
             let now = SystemTime::now();
-            let timestamps = Timestamps {
+            let timing = Timing {
                 last_added: now,
                 first_added: now,
+                duration_ms: Some(125),
             };
-            let mut item = HistoryItem::new(value, timestamps, PersistenceMode::Disk);
+            let mut item = HistoryItem::new(value, timing, PersistenceMode::Disk);
             item.set_required_paths(paths);
             before.push_back(item.clone());
             history.add(item, false);
@@ -1999,7 +2028,7 @@ mod tests {
             let bef = &before[i];
             let aft = &after[i];
             assert_eq!(bef.str(), aft.str());
-            assert_eq!(bef.timestamps, aft.timestamps);
+            assert_eq!(bef.timing, aft.timing);
             assert_eq!(bef.get_required_paths(), aft.get_required_paths());
         }
 

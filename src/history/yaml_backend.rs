@@ -1,7 +1,7 @@
 //! Implementation of the YAML-like history file format.
 
 use super::{HistoryItem, PersistenceMode};
-use crate::{flog::flog, history::Timestamps};
+use crate::{flog::flog, history::Timing};
 use fish_widestring::{bytes2wcstring, subslice_position};
 use std::{
     borrow::Cow,
@@ -13,6 +13,7 @@ use std::{
 //   - cmd: ssh blah blah blah
 //     when: 2348237
 //     added_when: 2348238
+//     duration_ms: 125
 //     paths:
 //       - /path/to/something
 //       - /path/to/something_else
@@ -140,6 +141,7 @@ fn time_from_seconds(offset: i64) -> SystemTime {
 
 pub(super) const LAST_ADDED_TIMESTAMP_KEY: &str = "when";
 pub(super) const FIRST_ADDED_TIMESTAMP_KEY: &str = "added_when";
+pub(super) const DURATION_MS_KEY: &str = "duration_ms";
 
 /// Decode an item via the fish 2.0 format.
 pub fn decode_item_fish_2_0(mut data: &[u8]) -> Option<HistoryItem> {
@@ -158,6 +160,7 @@ pub fn decode_item_fish_2_0(mut data: &[u8]) -> Option<HistoryItem> {
     let mut indent = None;
     let mut timestamp_last_added = None;
     let mut timestamp_first_added = None;
+    let mut duration_ms = None;
     let mut paths = Vec::new();
     loop {
         let (advance, line) = read_line(data);
@@ -187,6 +190,10 @@ pub fn decode_item_fish_2_0(mut data: &[u8]) -> Option<HistoryItem> {
             timestamp_first_added = timestamp_first_added.or(timestamp_last_added);
         } else if *key == *FIRST_ADDED_TIMESTAMP_KEY.as_bytes() {
             timestamp_first_added = parse_timestamp_value(&value);
+        } else if *key == *DURATION_MS_KEY.as_bytes() {
+            duration_ms = std::str::from_utf8(&value)
+                .ok()
+                .and_then(|s| s.parse::<u64>().ok());
         } else if *key == *b"paths" {
             // Read lines starting with " - " until we can't read any more.
             loop {
@@ -209,11 +216,12 @@ pub fn decode_item_fish_2_0(mut data: &[u8]) -> Option<HistoryItem> {
         }
     }
 
-    let timestamps = Timestamps {
+    let timing = Timing {
         last_added: timestamp_last_added.unwrap_or(UNIX_EPOCH),
         first_added: timestamp_first_added.unwrap_or(UNIX_EPOCH),
+        duration_ms,
     };
-    let mut result = HistoryItem::new(cmd, timestamps, PersistenceMode::Disk);
+    let mut result = HistoryItem::new(cmd, timing, PersistenceMode::Disk);
     result.set_required_paths(paths);
     Some(result)
 }
@@ -332,4 +340,36 @@ pub fn offset_of_next_item_fish_2_0(
     }
 
     None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fmt::Write as _;
+
+    #[test]
+    fn history_duration_round_trip() {
+        for duration_ms in [None, Some(0), Some(125), Some(u64::MAX)] {
+            let mut entry = String::from("- cmd: cat file\n  when: 42\n");
+            if let Some(ms) = duration_ms {
+                writeln!(entry, "  duration_ms: {ms}").unwrap();
+            }
+            entry.push_str("  paths:\n    - file\n");
+            let item = decode_item_fish_2_0(entry.as_bytes()).unwrap();
+            assert_eq!(item.duration_ms(), duration_ms);
+            let mut output = Vec::new();
+            item.write_to(&mut output).unwrap();
+            assert_eq!(output, entry.as_bytes());
+        }
+    }
+
+    #[test]
+    fn invalid_duration_is_ignored() {
+        for value in ["-1", "abc", "18446744073709551616"] {
+            let entry = format!("- cmd: true\n  duration_ms: {value}\n  when: 42\n");
+            let item = decode_item_fish_2_0(entry.as_bytes()).unwrap();
+            assert_eq!(item.duration_ms(), None);
+            assert_eq!(item.last_added_timestamp(), time_from_seconds(42));
+        }
+    }
 }

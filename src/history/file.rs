@@ -2,7 +2,7 @@
 
 use super::HistoryItem;
 use super::yaml_backend::{
-    FIRST_ADDED_TIMESTAMP_KEY, LAST_ADDED_TIMESTAMP_KEY, decode_item_fish_2_0,
+    DURATION_MS_KEY, FIRST_ADDED_TIMESTAMP_KEY, LAST_ADDED_TIMESTAMP_KEY, decode_item_fish_2_0,
     escape_yaml_fish_2_0, offset_of_next_item_fish_2_0,
 };
 use crate::{
@@ -287,6 +287,10 @@ impl HistoryItem {
                 FIRST_ADDED_TIMESTAMP_KEY,
                 time_to_seconds(first_added)
             )?;
+        }
+
+        if let Some(duration_ms) = self.duration_ms() {
+            writeln!(writer, "  {DURATION_MS_KEY}: {duration_ms}")?;
         }
 
         let paths = self.get_required_paths();

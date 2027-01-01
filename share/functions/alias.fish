@@ -38,7 +38,7 @@ function alias --description 'Creates a function wrapping a command'
         printf ( _ "%s: name cannot be empty\n") alias >&2
         return 1
     else if test -z "$body"
-        printf ( _ "%s: body cannot be empty\n") alias >&2
+        printf ( _ "%s: body for '%s' cannot be empty\n") alias $name >&2
         return 1
     end
 

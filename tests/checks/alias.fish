@@ -8,6 +8,9 @@ my_alias
 # CHECK: ran foo
 # CHECK: foo ran
 
+alias empty_alias=
+# CHECKERR: alias: body for 'empty_alias' cannot be empty
+
 alias a-2='echo "hello there"'
 alias a-3='echo hello\ there'
 

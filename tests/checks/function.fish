@@ -142,6 +142,14 @@ begin
 end
 # CHECK: actual_function
 
+# Autoloading must also honor a local fish_function_path. #13157
+printf 'function local_autoloaded_function\n    echo local_autoloaded_function\nend\n' >$tmpdir/local_autoloaded_function.fish
+begin
+    set -l fish_function_path $tmpdir
+    local_autoloaded_function
+end
+# CHECK: local_autoloaded_function
+
 rm -r $tmpdir
 
 functions -e foo

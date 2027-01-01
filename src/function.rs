@@ -7,7 +7,7 @@ use crate::{
     autoload::{Autoload, AutoloadResult},
     common::valid_func_name,
     complete::complete_wrap_map,
-    env::{EnvStack, Environment},
+    env::Environment,
     event::{self, EventDescription},
     global_safety::RelaxedAtomicBool,
     parse_tree::NodeRef,
@@ -118,9 +118,8 @@ pub fn load(name: &wstr, parser: &mut Parser) -> bool {
     {
         let mut funcset: std::sync::MutexGuard<FunctionSet> = FUNCTION_SET.lock().unwrap();
         if funcset.allow_autoload(name) {
-            if let AutoloadResult::Path(path) = funcset
-                .autoloader
-                .resolve_command(name, EnvStack::globals())
+            if let AutoloadResult::Path(path) =
+                funcset.autoloader.resolve_command(name, parser.vars())
             {
                 path_to_autoload = Some(path);
             }
